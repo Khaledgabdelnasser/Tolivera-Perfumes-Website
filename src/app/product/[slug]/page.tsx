@@ -5,6 +5,14 @@ import { notFound } from "next/navigation";
 import { getProduct, getProducts } from "@/lib/api/catalog";
 import { getProductReviews } from "@/lib/api/reviews";
 import { pageRoutes } from "@/constants";
+import { formatEGP } from "@/lib/utils";
+import {
+  breadcrumbSchema,
+  metaDescription,
+  productSchema,
+  SITE_NAME,
+} from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 import { ProductViewTracker } from "@/components/product/product-view-tracker";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductInfoPanel } from "@/components/product/product-info-panel";
@@ -22,10 +30,46 @@ type PageProps = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const { data: product } = await getProduct(slug);
-  if (!product) return { title: "Product not found" };
+  if (!product) return { title: "Product not found", robots: { index: false } };
+
+  const canonical = `/product/${product.slug}`;
+
+  // Clean, product-focused description for search engines.
+  const description = metaDescription(
+    product.description,
+    `Shop ${product.name} at Tolivera Perfume — botanical luxury fragrance, authentic and sealed, delivered across Egypt.`
+  );
+
+  // Share-card description: WhatsApp, Facebook, X and Telegram all render
+  // og:description, so lead with price + availability so the preview carries
+  // real product detail — not just the name and image.
+  const priceLabel = formatEGP(product.effective_price);
+  const wasLabel = product.on_sale ? ` (was ${formatEGP(product.price)})` : "";
+  const availability = product.quantity > 0 ? "In stock" : "Out of stock";
+  const shareDescription = metaDescription(
+    `${priceLabel}${wasLabel} · ${availability}. ${product.description ?? ""}`,
+    `${priceLabel} · ${availability} — botanical luxury fragrance from Tolivera Perfume.`
+  );
+
+  const ogTitle = `${product.name} · ${SITE_NAME}`;
+
+  // og:image / twitter:image are supplied by the sibling opengraph-image.tsx —
+  // a designed card with the product photo, name and price rendered on it.
   return {
     title: product.name,
-    description: product.description ?? undefined,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: "website",
+      title: ogTitle,
+      description: shareDescription,
+      url: canonical,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: ogTitle,
+      description: shareDescription,
+    },
   };
 }
 
@@ -45,8 +89,24 @@ export default async function ProductPage({ params }: PageProps) {
   const excluded = new Set([product.id, ...pairWith.map((p) => p.id)]);
   const recommended = bestRes.data.filter((p) => !excluded.has(p.id)).slice(0, 8);
 
+  // Structured data mirrors the visual breadcrumb so both stay in sync.
+  const breadcrumb = breadcrumbSchema([
+    { name: "Home", path: pageRoutes.HOME },
+    { name: "Shop", path: pageRoutes.SHOP },
+    ...(product.category
+      ? [
+          {
+            name: product.category.name,
+            path: `${pageRoutes.SHOP}?category=${product.category_id}`,
+          },
+        ]
+      : []),
+    { name: product.name, path: `/product/${product.slug}` },
+  ]);
+
   return (
     <>
+      <JsonLd data={[productSchema(product), breadcrumb]} />
       <ProductViewTracker productId={product.id} />
 
       {/* Section 1 — Hero */}

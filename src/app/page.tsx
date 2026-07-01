@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -10,7 +11,19 @@ import {
 
 import { getBanners, getBrands, getCategories, getProducts } from "@/lib/api/catalog";
 import { pageRoutes } from "@/constants";
+import { SITE_DESCRIPTION } from "@/lib/seo";
 import type { Banner, Product } from "@/lib/types";
+
+export const metadata: Metadata = {
+  title: { absolute: "Tolivera Perfume — Botanical Luxury Fragrances" },
+  description: SITE_DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "Tolivera Perfume — Botanical Luxury Fragrances",
+    description: SITE_DESCRIPTION,
+    url: "/",
+  },
+};
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/shared/reveal";
 import { SectionHeader } from "@/components/commerce/section-header";
@@ -44,7 +57,6 @@ export default async function Home() {
       [...bestSellers.data, ...newArrivals.data].map((p) => [p.id, p])
     ).values()
   );
-console.log(heroBanners,brands);
 
   return (
     <>

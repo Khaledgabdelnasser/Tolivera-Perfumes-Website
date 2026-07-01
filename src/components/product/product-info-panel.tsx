@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { Mail, MessageCircle } from "lucide-react";
 
-import { cn } from "@/lib/utils";
+import { cn, formatEGP } from "@/lib/utils";
 import type { Product } from "@/lib/types";
 import { Price } from "@/components/commerce/price";
 import { Rating } from "@/components/commerce/rating";
@@ -39,7 +39,9 @@ export function ProductInfoPanel({ product }: { product: Product }) {
 
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
   const productUrl = `${siteUrl}/product/${product.slug}`;
-  const shareText = `${product.name} — Tolivera Perfume`;
+  // Include the price so plain-text shares (WhatsApp, X, email) carry a detail
+  // even before the link's rich preview card loads.
+  const shareText = `${product.name} — ${formatEGP(product.effective_price)} · Tolivera Perfume`;
   const enc = encodeURIComponent;
   const shareLinks = [
     {

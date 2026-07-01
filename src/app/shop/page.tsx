@@ -13,11 +13,40 @@ import { SortTabs } from "@/components/shop/sort-tabs";
 import { CollectionStory } from "@/components/shop/collection-story";
 import { ShopPagination } from "@/components/shop/shop-pagination";
 
-export const metadata: Metadata = {
-  title: "Shop Fragrances",
-  description:
-    "Explore the Tolivera collection — botanical compositions crafted in small batches.",
-};
+const SHOP_DESCRIPTION =
+  "Explore the Tolivera collection — botanical compositions crafted in small batches, authentic and delivered across Egypt.";
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const category = first(sp.category);
+  const brand = first(sp.brand_id);
+  const search = first(sp.search);
+
+  // Category / brand are meaningful, content-distinct facets — they get a
+  // self-referencing canonical (matching the sitemap). Volatile params (sort,
+  // page, price, sub) collapse onto that facet so ranking signals stay pooled.
+  let canonical = "/shop";
+  if (category) canonical = `/shop?category=${category}`;
+  else if (brand) canonical = `/shop?brand_id=${brand}`;
+
+  return {
+    title: "Shop Fragrances",
+    description: SHOP_DESCRIPTION,
+    alternates: { canonical },
+    // Internal search results are thin and near-infinite — keep them out of the
+    // index but let crawlers follow through to the products.
+    robots: search ? { index: false, follow: true } : undefined,
+    openGraph: {
+      title: "Shop Fragrances · Tolivera Perfume",
+      description: SHOP_DESCRIPTION,
+      url: canonical,
+    },
+  };
+}
 
 const LIMIT = 12;
 const HERO_FALLBACK =

@@ -9,6 +9,12 @@ import { SiteChrome } from "@/components/layout/site-chrome";
 import { SiteHeader } from "@/components/layout/navbar/navbar";
 import { SiteFooter } from "@/components/layout/footer/footer";
 import { getCategories } from "@/lib/api/catalog";
+import { JsonLd } from "@/components/seo/json-ld";
+import {
+  SITE_DESCRIPTION,
+  organizationSchema,
+  websiteSchema,
+} from "@/lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -35,12 +41,49 @@ export const metadata: Metadata = {
     default: "Tolivera Perfume — Botanical Luxury Fragrances",
     template: "%s · Tolivera Perfume",
   },
-  description:
-    "Tolivera Perfume — botanical luxury fragrances. Discover signature scents, gift sets, and new arrivals.",
+  description: SITE_DESCRIPTION,
+  applicationName: "Tolivera Perfume",
+  keywords: [
+    "Tolivera",
+    "perfume",
+    "luxury fragrance",
+    "botanical perfume",
+    "signature scent",
+    "eau de parfum",
+    "perfume Egypt",
+    "gift sets",
+  ],
+  authors: [{ name: "Tolivera Perfume" }],
+  creator: "Tolivera Perfume",
+  publisher: "Tolivera Perfume",
+  // Home is the canonical root; pages override this with their own path.
+  alternates: { canonical: "/" },
+  formatDetection: { telephone: false, address: false, email: false },
   openGraph: {
     type: "website",
     siteName: "Tolivera Perfume",
+    title: "Tolivera Perfume — Botanical Luxury Fragrances",
+    description: SITE_DESCRIPTION,
+    url: "/",
     locale: "en_US",
+    // og:image / twitter:image come from the branded opengraph-image.tsx routes
+    // (site default at app/, plus shop + product overrides).
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Tolivera Perfume — Botanical Luxury Fragrances",
+    description: SITE_DESCRIPTION,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
 };
 
@@ -58,6 +101,7 @@ export default async function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} antialiased`}
       >
+        <JsonLd data={[organizationSchema(), websiteSchema()]} />
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>
