@@ -1,0 +1,244 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+  Light-only storefront. We keep a class-based `dark` variant so any leftover
+  `dark:` utilities in components never activate from the OS preference — there
+  is intentionally no `.dark` theme block. Tolivera ships a single "Editorial
+  Sand" light theme (pine green on warm sand).
+*/
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces);
+
+  --tracking-eyebrow: 0.16em;
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+
+  --color-destructive: var(--destructive);
+
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Functional + accent (for badges, alerts, sale pills) */
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-brass: var(--brass-500);
+
+  /* Sidebar (account surfaces) */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 8px);
+  --radius-2xl: calc(var(--radius) + 12px);
+  --radius-pill: 9999px;
+
+  --shadow-xs: 0 1px 2px rgba(26, 26, 23, 0.06);
+  --shadow-sm: 0 4px 12px rgba(26, 26, 23, 0.06);
+  --shadow-md: 0 8px 24px rgba(26, 26, 23, 0.08);
+  --shadow-lg: 0 24px 48px rgba(26, 26, 23, 0.12);
+}
+
+:root {
+  color-scheme: light;
+  --radius: 0.5rem;
+
+  /* =========================================================
+     Primitive scales — Tolivera "Editorial Sand"
+     (consume the SEMANTIC tokens below in components, not these)
+     ========================================================= */
+
+  /* Pine / forest (brand green) — anchored on PRD --forest #14372A / --deep-green #0D261D */
+  --pine-50: #e9f0ec;
+  --pine-100: #cadbd1;
+  --pine-200: #9bbaa7;
+  --pine-300: #6b947d;
+  --pine-400: #3f6c54;
+  --pine-500: #1f4e38;
+  --pine-600: #14372a; /* brand core — PRD --forest */
+  --pine-700: #0f2c21; /* deep forest */
+  --pine-800: #0d261d; /* PRD --deep-green */
+  --pine-900: #081a13;
+
+  /* Sand / ivory (warm neutral canvas) — anchored on PRD --ivory #F7F4EE / --warm-white #FCFAF7 */
+  --sand-50: #fcfaf7; /* PRD --warm-white — cards */
+  --sand-100: #f7f4ee; /* PRD --ivory — page background */
+  --sand-200: #eee8dd;
+  --sand-300: #e2dccc; /* hairline borders */
+  --sand-400: #cec3ac;
+  --sand-500: #b0a48e;
+  --sand-600: #8c816c;
+
+  /* Ink (warm charcoal text) */
+  --ink-900: #1a1a17;
+  --ink-700: #3a3a33;
+  --ink-500: #6b6a5e;
+
+  /* Champagne / brass (luxe accent — use sparingly) — anchored on PRD --champagne #D4B98A */
+  --brass-400: #e0cda4;
+  --brass-500: #d4b98a; /* PRD --champagne */
+  --brass-600: #b2935f; /* deeper — for accent text needing AA contrast on light */
+
+  /* Functional */
+  --success: #3f7d55;
+  --warning: #c08a2d;
+  --error: #b4452f; /* warm brick — fits the palette */
+  --info: #3a6b7a;
+
+  /* PRD palette aliases (Luxury Fragrance redesign) — resolve to the scales above */
+  --forest: var(--pine-600); /* #14372A */
+  --deep-green: var(--pine-800); /* #0D261D */
+  --ivory: var(--sand-100); /* #F7F4EE */
+  --warm-white: var(--sand-50); /* #FCFAF7 */
+  --champagne: var(--brass-500); /* #D4B98A */
+
+  /* =========================================================
+     Semantic mapping (the theme)
+     ========================================================= */
+  --background: var(--sand-100);
+  --foreground: var(--ink-900);
+
+  --card: var(--sand-50);
+  --card-foreground: var(--ink-900);
+
+  --popover: var(--sand-50);
+  --popover-foreground: var(--ink-900);
+
+  --primary: var(--pine-600);
+  --primary-foreground: var(--sand-50);
+  --button-primary: var(--pine-600);
+  --button-primary-hover: var(--pine-700);
+
+  --secondary: var(--sand-200);
+  --secondary-foreground: var(--pine-700);
+
+  --muted: var(--sand-200);
+  --muted-foreground: var(--ink-500);
+
+  --accent: var(--brass-500); /* champagne — decorative fills, ratings, active states */
+  --accent-foreground: var(--pine-800); /* deep green — legible on champagne (AA) */
+
+  --border: var(--sand-300);
+  --input: var(--sand-300);
+  --ring: var(--pine-500);
+
+  --destructive: var(--error);
+
+  /* Sidebar (account/admin surfaces) */
+  --sidebar: var(--sand-50);
+  --sidebar-foreground: var(--ink-900);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--sand-200);
+  --sidebar-accent-foreground: var(--pine-700);
+  --sidebar-border: var(--sand-300);
+  --sidebar-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* ---------skeleton wave----------- */
+/* Gray base with a highlight band that sweeps left→right (shimmer). */
+.skeleton-wave {
+  background-color: #e3e3e0;
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  background-position: -150% 0;
+  animation: skeleton-wave 1.5s ease-in-out infinite;
+}
+
+@keyframes skeleton-wave {
+  to {
+    background-position: 150% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-wave {
+    animation: none;
+    background-image: none;
+  }
+}
+/* --------------------------------------------------------- */
+
+/* ---------container------------- */
+.container {
+  @apply mx-auto px-4 sm:px-6 md:px-16 lg:px-20 w-full;
+}
+
+@media (min-width: 640px) {
+  .container {
+    max-width: 640px;
+  }
+}
+
+@media (min-width: 768px) {
+  .container {
+    max-width: 768px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container {
+    max-width: 1024px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .container {
+    max-width: 1280px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .container {
+    max-width: 1440px;
+  }
+}
+/* --------------------------------------------------------- */
