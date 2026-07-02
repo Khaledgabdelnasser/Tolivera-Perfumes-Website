@@ -1,12 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
+import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 import type { Product } from "@/lib/types";
 import { Price } from "./price";
 import { WishlistHeart } from "./wishlist-heart";
 import { QuickAddButton } from "./quick-add-button";
-import { QuickViewButton } from "./quick-view";
+import { ShareButton } from "./share-button";
 
 /**
  * Editorial "luxury" product card for the collection grid.
@@ -26,10 +27,16 @@ export function LuxuryProductCard({
   product,
   className,
   priority = false,
+  action,
 }: {
   product: Product;
   className?: string;
   priority?: boolean;
+  /**
+   * Overrides the top-right control (defaults to the wishlist heart) — e.g. a
+   * remove button on the wishlist page.
+   */
+  action?: ReactNode;
 }) {
   const soldOut = product.quantity <= 0;
   const lowStock = !soldOut && product.quantity <= 5;
@@ -84,10 +91,11 @@ export function LuxuryProductCard({
           ) : null}
         </div>
 
-        {/* Hover actions: wishlist (always) + quick view (reveal, rises up) */}
+        {/* Top-right actions: wishlist heart (or a caller-supplied override,
+            e.g. remove-from-wishlist) + share (reveal, rises up) */}
         <div className="absolute right-3 top-3 z-20 flex flex-col gap-2">
-          <WishlistHeart product={product} className="shadow-sm" />
-          <QuickViewButton
+          {action ?? <WishlistHeart product={product} className="shadow-sm" />}
+          <ShareButton
             product={product}
             className="shadow-sm transition-all duration-300 sm:translate-y-1 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100"
           />

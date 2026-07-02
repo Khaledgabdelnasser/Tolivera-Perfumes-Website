@@ -7,7 +7,7 @@ import { LuxuryProductCard } from "@/components/commerce/luxury-product-card";
  * Uses the luxury card (quick add / quick view built in). Server component.
  */
 export function CartRecommendations({ products }: { products: Product[] }) {
-  const picks = products.slice(0, 3);
+  const picks = products.slice(0, 4);
   if (picks.length === 0) return null;
 
   return (
@@ -22,7 +22,7 @@ export function CartRecommendations({ products }: { products: Product[] }) {
             You may also like
           </h2>
         </div>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-8">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
           {picks.map((product) => (
             <LuxuryProductCard key={product.id} product={product} />
           ))}

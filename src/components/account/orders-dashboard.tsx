@@ -165,8 +165,8 @@ export function OrdersDashboard({ recommended }: { recommended: Product[] }) {
                 Most loved
               </span>
             </div>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6">
-              {recommended.slice(0, 3).map((product) => (
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+              {recommended.slice(0, 4).map((product) => (
                 <LuxuryProductCard key={product.id} product={product} />
               ))}
             </div>

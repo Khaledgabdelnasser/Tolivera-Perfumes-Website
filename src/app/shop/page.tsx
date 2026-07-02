@@ -48,7 +48,7 @@ export async function generateMetadata({
   };
 }
 
-const LIMIT = 12;
+const LIMIT = 10;
 const HERO_FALLBACK =
   "https://images.pexels.com/photos/3059609/pexels-photo-3059609.jpeg?auto=compress&cs=tinysrgb&w=1200";
 

@@ -6,41 +6,50 @@ import { ArrowRight, Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { pageRoutes } from "@/constants";
-import type { Product } from "@/lib/types";
-import { useWishlist } from "@/components/providers/wishlist-provider";
-import { Skeleton } from "@/components/ui/skeleton";
-import { LuxuryProductCard } from "@/components/commerce/luxury-product-card";
-import { WishlistHeader } from "./wishlist-header";
+import type { Category, Product } from "@/lib/types";
 import {
-  WishlistToolbar,
-  type WishlistSort,
-  type WishlistView as WishlistViewMode,
-} from "./wishlist-toolbar";
-import { WishlistCard } from "./wishlist-card";
+  useWishlist,
+  type WishlistLine,
+} from "@/components/providers/wishlist-provider";
+import { LuxuryProductCard } from "@/components/commerce/luxury-product-card";
+import { ProductCardSkeleton } from "@/components/commerce/product-card-skeleton";
+import { WishlistHeader } from "./wishlist-header";
+import { WishlistToolbar, type WishlistSort } from "./wishlist-toolbar";
+import { WishlistRemoveButton } from "./wishlist-remove-button";
 import { WishlistEmpty } from "./wishlist-empty";
 import { WishlistBenefits } from "./wishlist-benefits";
 
-const VIEW_KEY = "tolivera_wishlist_view";
+/**
+ * Adapts a wishlist snapshot to the shape LuxuryProductCard expects. Stock
+ * isn't stored on wishlist lines, so we assume the item is available (quick-add
+ * is re-validated server-side); rating and sub-category aren't shown on the card.
+ */
+function productFromLine(line: WishlistLine): Product {
+  return {
+    id: line.product_id,
+    name: line.name,
+    slug: line.slug,
+    description: line.description ?? null,
+    price: line.price,
+    currency: "",
+    discount_percent: null,
+    effective_price: line.effective_price,
+    on_sale: line.on_sale,
+    quantity: 99,
+    is_active: true,
+    images: line.image ? [line.image] : [],
+    category_id: "",
+    sub_category_id: null,
+    rating_avg: 0,
+    rating_count: 0,
+    sold_count: 0,
+    category: line.category ? ({ name: line.category } as Category) : undefined,
+  };
+}
 
 export function WishlistView({ recommended = [] }: { recommended?: Product[] }) {
   const { items, count, status } = useWishlist();
   const [sort, setSort] = useState<WishlistSort>("recent");
-
-  // Grid/list preference persists across visits (localStorage). The view-
-  // dependent UI only renders after the client-side wishlist loads, so reading
-  // storage in the initializer can't cause a hydration mismatch.
-  const [view, setViewState] = useState<WishlistViewMode>(() => {
-    if (typeof window === "undefined") return "list";
-    return window.localStorage.getItem(VIEW_KEY) === "grid" ? "grid" : "list";
-  });
-  const setView = (value: WishlistViewMode) => {
-    setViewState(value);
-    try {
-      window.localStorage.setItem(VIEW_KEY, value);
-    } catch {
-      /* ignore storage errors */
-    }
-  };
 
   const sorted = useMemo(() => {
     const list = [...items];
@@ -63,9 +72,9 @@ export function WishlistView({ recommended = [] }: { recommended?: Product[] }) 
       <WishlistHeader items={items} />
 
       {status === "loading" ? (
-        <div className="space-y-4">
-          {Array.from({ length: 2 }).map((_, i) => (
-            <Skeleton key={i} className="h-44 w-full rounded-3xl" />
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <ProductCardSkeleton key={i} />
           ))}
         </div>
       ) : items.length === 0 ? (
@@ -94,23 +103,20 @@ export function WishlistView({ recommended = [] }: { recommended?: Product[] }) 
             </Link>
           </div>
 
-          <WishlistToolbar
-            count={count}
-            sort={sort}
-            onSort={setSort}
-            view={view}
-            onView={setView}
-          />
+          <WishlistToolbar count={count} sort={sort} onSort={setSort} />
 
-          <div
-            className={cn(
-              view === "grid"
-                ? "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-                : "space-y-4"
-            )}
-          >
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
             {sorted.map((line) => (
-              <WishlistCard key={line.product_id} line={line} view={view} />
+              <LuxuryProductCard
+                key={line.product_id}
+                product={productFromLine(line)}
+                action={
+                  <WishlistRemoveButton
+                    productId={line.product_id}
+                    name={line.name}
+                  />
+                }
+              />
             ))}
           </div>
         </>

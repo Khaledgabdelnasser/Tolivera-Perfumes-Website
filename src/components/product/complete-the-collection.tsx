@@ -7,7 +7,7 @@ import { LuxuryProductCard } from "@/components/commerce/luxury-product-card";
  * collection) to pair with the one being viewed. Lifts AOV.
  */
 export function CompleteTheCollection({ products }: { products: Product[] }) {
-  const picks = products.slice(0, 3);
+  const picks = products.slice(0, 4);
   if (picks.length === 0) return null;
 
   return (
@@ -22,7 +22,7 @@ export function CompleteTheCollection({ products }: { products: Product[] }) {
             Complete the collection
           </h2>
         </div>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-8">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
           {picks.map((product) => (
             <LuxuryProductCard key={product.id} product={product} />
           ))}

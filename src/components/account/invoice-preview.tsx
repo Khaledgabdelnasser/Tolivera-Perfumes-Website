@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { BlobProvider } from "@react-pdf/renderer";
 import { Document as PdfDocument, Page as PdfPage, pdfjs } from "react-pdf";
 import { Download, Loader2 } from "lucide-react";
@@ -28,6 +28,25 @@ export default function InvoicePreview({
   fileName: string;
 }) {
   const [pages, setPages] = useState(0);
+  // Render PDF pages at the container's available width (capped for desktop) so
+  // the invoice never overflows the dialog on mobile. A callback ref wires up a
+  // ResizeObserver as soon as the preview mounts (and on rotate/resize).
+  const [pageWidth, setPageWidth] = useState(680);
+  const observerRef = useRef<ResizeObserver | null>(null);
+
+  const setScrollEl = useCallback((el: HTMLDivElement | null) => {
+    observerRef.current?.disconnect();
+    if (!el) return;
+    const measure = () => {
+      // Container has p-4 (16px) padding on each side.
+      const available = el.clientWidth - 32;
+      if (available > 0) setPageWidth(Math.min(680, available));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    observerRef.current = ro;
+  }, []);
 
   return (
     <BlobProvider document={<InvoiceDocument order={order} />}>
@@ -54,7 +73,10 @@ export default function InvoicePreview({
               </Button>
             </div>
 
-            <div className="max-h-[62vh] overflow-y-auto bg-secondary/40 p-4">
+            <div
+              ref={setScrollEl}
+              className="max-h-[62vh] overflow-y-auto bg-secondary/40 p-4"
+            >
               <PdfDocument
                 file={url}
                 onLoadSuccess={({ numPages }) => setPages(numPages)}
@@ -70,7 +92,7 @@ export default function InvoicePreview({
                   <PdfPage
                     key={i}
                     pageNumber={i + 1}
-                    width={680}
+                    width={pageWidth}
                     renderTextLayer={false}
                     renderAnnotationLayer={false}
                     className="overflow-hidden rounded-lg shadow-sm ring-1 ring-border/60"

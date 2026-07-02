@@ -7,7 +7,7 @@ import { ArrowRight, Moon, Sparkles, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { pageRoutes } from "@/constants";
 import type { Category, Product } from "@/lib/types";
-import { ProductCard } from "@/components/commerce/product-card";
+import { LuxuryProductCard } from "@/components/commerce/luxury-product-card";
 import { Reveal } from "@/components/shared/reveal";
 
 /**
@@ -15,8 +15,10 @@ import { Reveal } from "@/components/shared/reveal";
  *
  * The storefront API has no scent-note / fragrance-family data, so the finder
  * is driven by the store's REAL categories (step 1) refined by an occasion
- * (step 2, presentational). It filters a passed product pool for live
- * recommendations and always offers a data-backed link into /shop.
+ * (step 2). Both steps drive the live recommendations below — the occasion
+ * re-ranks the category's products (Day → newest, Night → best-loved, Both →
+ * top-rated) so the grid visibly responds — and the same intent flows through
+ * to the "Explore" link's shop sort.
  */
 
 type Occasion = "day" | "night" | "both";
@@ -26,6 +28,32 @@ const OCCASIONS: { value: Occasion; label: string; icon: typeof Sun; sort?: stri
   { value: "night", label: "Night", icon: Moon, sort: "best_sellers" },
   { value: "both", label: "Both", icon: Sparkles },
 ];
+
+/** Recency score for a product (newest first) — real timestamp, else the isNew flag. */
+function newness(p: Product): number {
+  if (p.created_at) {
+    const t = Date.parse(p.created_at);
+    if (!Number.isNaN(t)) return t;
+  }
+  return p.isNew ? 1 : 0;
+}
+
+/** Re-rank a category's products by the chosen occasion so the grid visibly changes. */
+function rankByOccasion(products: Product[], occasion: Occasion): Product[] {
+  return [...products].sort((a, b) => {
+    switch (occasion) {
+      case "day":
+        // Fresh & bright — newest arrivals first.
+        return newness(b) - newness(a);
+      case "night":
+        // Signature evening scents — best sellers, then best rated.
+        return b.sold_count - a.sold_count || b.rating_avg - a.rating_avg;
+      default:
+        // "Both" — the all-rounders: top rated, then most loved.
+        return b.rating_avg - a.rating_avg || b.sold_count - a.sold_count;
+    }
+  });
+}
 
 export function FragranceFinder({
   categories,
@@ -40,10 +68,10 @@ export function FragranceFinder({
 
   const activeCategory = cats.find((c) => c.id === categoryId) ?? cats[0];
 
-  const matches = useMemo(
-    () => pool.filter((p) => p.category_id === categoryId).slice(0, 4),
-    [pool, categoryId]
-  );
+  const matches = useMemo(() => {
+    const inCategory = pool.filter((p) => p.category_id === categoryId);
+    return rankByOccasion(inCategory, occasion).slice(0, 4);
+  }, [pool, categoryId, occasion]);
 
   const sort = OCCASIONS.find((o) => o.value === occasion)?.sort;
   const shopHref = activeCategory
@@ -138,7 +166,7 @@ export function FragranceFinder({
                   key={product.id}
                   className="rounded-2xl bg-[var(--sand-50)] p-3 text-foreground"
                 >
-                  <ProductCard product={product} />
+                  <LuxuryProductCard product={product} />
                 </div>
               ))}
             </div>

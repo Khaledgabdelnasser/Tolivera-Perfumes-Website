@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { Product } from "@/lib/types";
-import { ProductCard } from "@/components/commerce/product-card";
+import { LuxuryProductCard } from "@/components/commerce/luxury-product-card";
 
 /**
  * Horizontal, arrow-driven product slider for "New arrivals" — deliberately a
@@ -73,7 +73,7 @@ export function ProductSlider({ products }: { products: Product[] }) {
               </span>
               <span className="h-px flex-1 bg-border" />
             </div>
-            <ProductCard product={product} />
+            <LuxuryProductCard product={product} />
           </div>
         ))}
       </div>
