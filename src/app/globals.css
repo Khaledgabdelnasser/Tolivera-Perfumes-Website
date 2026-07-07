@@ -1,0 +1,238 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* =========================================================================
+   Theme mapping — expose CSS variables to Tailwind v4 utility classes.
+   Colours/spacing are declared as tokens in :root and .dark below.
+   ========================================================================= */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --font-sans: var(--font-jost);
+  --font-serif: var(--font-playfair);
+  --font-mono: var(--font-geist-mono);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  /* Warm gold accent — bottle caps, "Fragrance", finder heart */
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
+
+  /* Muted sage — used for the "Fragrance" accent word in the hero */
+  --color-sage: var(--sage);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-success: var(--success);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Surfaces used by the design (hero wash, dark green sections) */
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+}
+
+:root {
+  --radius: 0.5rem;
+
+  /* =========================================================
+     TOLIVERA palette — deep emerald green · cream · warm gold
+     ========================================================= */
+
+  /* Cream / neutral (warm) */
+  --cream-50: #fbf9f4;
+  --cream-100: #f6f2ea;
+  --cream-200: #efe8db;
+  --cream-300: #e4dccb;
+  --cream-400: #cfc4ac;
+
+  /* Ink (warm green-charcoal, used for text) */
+  --ink-900: #1c2a24;
+  --ink-700: #33433b;
+  --ink-500: #6c7a72;
+  --ink-400: #8b978f;
+
+  /* Brand — emerald / forest green */
+  --brand-50: #eaf1ec;
+  --brand-100: #d3e2d9;
+  --brand-200: #a9c6b6;
+  --brand-500: #2d6a4f;
+  --brand-600: #22543d;
+  --brand-700: #1b4332;
+  --brand-800: #143728;
+  --brand-900: #0e2a1e;
+
+  /* Gold */
+  --gold-300: #d8c191;
+  --gold-400: #c6a96b;
+  --gold-500: #b08d57;
+  --gold-600: #957541;
+
+  /* Red (destructive) */
+  --red-500: #d9534f;
+  --red-600: #c0392b;
+
+  /* =========================================================
+     Semantic mapping (light)
+     ========================================================= */
+  /* Near-white page base, matching the mockup — warmth lives in the hero
+     (--surface) and the cream tiles/panels (--secondary), not the whole page. */
+  --background: #fcfbf9; /* page base */
+  --foreground: var(--ink-900);
+
+  --card: #ffffff;
+  --card-foreground: var(--ink-900);
+
+  --popover: #ffffff;
+  --popover-foreground: var(--ink-900);
+
+  --primary: var(--brand-700);
+  --primary-foreground: var(--cream-50);
+  --primary-hover: var(--brand-800);
+
+  --secondary: #f3eee5;
+  --secondary-foreground: var(--ink-900);
+
+  --muted: #f3eee5;
+  --muted-foreground: var(--ink-500);
+
+  --accent: var(--brand-50);
+  --accent-foreground: var(--brand-700);
+
+  --gold: var(--gold-500);
+  --gold-foreground: #ffffff;
+
+  --sage: #4f8268;
+
+  --destructive: var(--red-600);
+  --destructive-foreground: #ffffff;
+
+  --success: var(--brand-500);
+
+  --border: #ece7de;
+  --input: #ece7de;
+  --ring: var(--brand-500);
+
+  /* Warm hero wash (matches the banner cream) + dark green bands */
+  --surface: #f0ebe2;
+  --surface-strong: var(--brand-800);
+}
+
+.dark {
+  --background: #0f1c16;
+  --foreground: var(--cream-100);
+
+  --card: #16261f;
+  --card-foreground: var(--cream-100);
+
+  --popover: #16261f;
+  --popover-foreground: var(--cream-100);
+
+  --primary: #3f8b6a;
+  --primary-foreground: #06120d;
+  --primary-hover: #4c9d78;
+
+  --secondary: #1b2e25;
+  --secondary-foreground: var(--cream-100);
+
+  --muted: #1b2e25;
+  --muted-foreground: #9db0a5;
+
+  --accent: #1b2e25;
+  --accent-foreground: var(--cream-100);
+
+  --gold: var(--gold-400);
+  --gold-foreground: #10201a;
+
+  --sage: #6fa588;
+
+  --destructive: #e5645f;
+  --destructive-foreground: #ffffff;
+
+  --success: #4c9d78;
+
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #3f8b6a;
+
+  --surface: #12211a;
+  --surface-strong: #0b1712;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "cv01";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-serif;
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  /* Responsive centered page gutter used across every section. */
+  .container {
+    @apply mx-auto w-full px-4 sm:px-6 lg:px-10 xl:px-16;
+    max-width: 1360px;
+  }
+
+  /* Small uppercase eyebrow label used above headings ("TOLIVERA PERFUMES"). */
+  .eyebrow {
+    @apply text-xs font-medium uppercase tracking-[0.28em] text-muted-foreground;
+  }
+
+  /* Thin uppercase label used on nav + buttons in the design. */
+  .label-caps {
+    @apply text-[0.7rem] font-medium uppercase tracking-[0.18em];
+  }
+}
+
+@layer utilities {
+  /* Hide scrollbars on horizontal carousels while keeping them scrollable. */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}

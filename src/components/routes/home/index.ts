@@ -1,0 +1,10 @@
+export { Hero } from "./hero";
+export { TrustBadges } from "./trust-badges";
+export { CategoryShowcase } from "./category-showcase";
+export { Brands } from "./brands";
+export { BestSellers } from "./best-sellers";
+export { FeatureStrip } from "./feature-strip";
+export { NewArrivals } from "./new-arrivals";
+export { PromoCards } from "./promo-cards";
+export { Newsletter } from "./newsletter";
+export { InstagramFeed } from "./instagram-feed";
